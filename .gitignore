@@ -1,0 +1,6 @@
+target/
+.env
+*.pem
+.idea/
+*.iml
+node_modules/
