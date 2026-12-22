@@ -1,0 +1,7 @@
+server.address: 127.0.0.1
+server.port: 8096
+eureka.client.enabled: false
+spring.datasource:
+  url: jdbc:h2:file:./.local-data/payment
+  username: local
+  password: ""

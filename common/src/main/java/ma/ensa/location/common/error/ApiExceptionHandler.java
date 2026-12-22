@@ -70,6 +70,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Accès refusé");
     }
 
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    ProblemDetail duplicate(Exception ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Doublon ou référence déjà utilisée");
+    }
+
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpected(Exception ex) {
         // Le détail reste dans les journaux, jamais dans la réponse.

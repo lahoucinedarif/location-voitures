@@ -4,6 +4,9 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,6 +22,20 @@ class GatewaySecurityTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Test
+    void sessionCookieRequiresExplicitRequestAndCanBeClearedAfterExpiry() throws Exception {
+        mvc.perform(post("/api/session").with(jwt())).andExpect(status().isForbidden());
+        mvc.perform(post("/api/session").header("X-Ait-Brayim-Session","1")
+                .with(jwt().jwt(j->j.expiresAt(java.time.Instant.now().plusSeconds(600)))))
+            .andExpect(status().isOk()).andExpect(cookie().httpOnly("ait_brayim_session",true))
+            .andExpect(cookie().secure("ait_brayim_session",true)).andExpect(cookie().path("ait_brayim_session","/api"));
+        mvc.perform(delete("/api/session").header("X-Ait-Brayim-Session","1")
+                .cookie(new jakarta.servlet.http.Cookie("ait_brayim_session","expired")))
+            .andExpect(status().isNoContent()).andExpect(cookie().maxAge("ait_brayim_session",0));
+        mvc.perform(delete("/api/session").header("X-Ait-Brayim-Session","1")
+                .header("Origin","https://untrusted.example")).andExpect(status().isForbidden());
+    }
 
     @Test
     void refuseUneRequeteSansJeton() throws Exception {

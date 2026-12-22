@@ -1,0 +1,14 @@
+server.port: 8086
+spring:
+  application.name: payment-service
+  datasource:
+    url: ${PAYMENT_DB_URL:jdbc:postgresql://localhost:5432/payment_db}
+    username: ${PAYMENT_DB_USER:payment_user}
+    password: ${PAYMENT_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: update
+  security.oauth2.resourceserver.jwt:
+    jwk-set-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+    issuer-uri: ${JWT_ISSUER:http://auth-service}
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}

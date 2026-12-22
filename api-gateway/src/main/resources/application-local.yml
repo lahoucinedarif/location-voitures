@@ -1,0 +1,32 @@
+server:
+  address: 127.0.0.1
+  port: 8082
+app.session.secure: false
+eureka.client.enabled: false
+spring:
+  security.oauth2.resourceserver.jwt.jwk-set-uri: http://127.0.0.1:8081/.well-known/jwks.json
+  cloud.gateway.server.webmvc.routes:
+    - id: auth-service
+      uri: http://127.0.0.1:8081
+      predicates:
+        - Path=/api/auth/**,/api/users/**
+    - id: client-service
+      uri: http://127.0.0.1:8092
+      predicates:
+        - Path=/api/clients/**
+    - id: vehicle-service
+      uri: http://127.0.0.1:8093
+      predicates:
+        - Path=/api/vehicles/**,/api/categories/**
+    - id: reservation-service
+      uri: http://127.0.0.1:8094
+      predicates:
+        - Path=/api/reservations/**,/api/availability/**
+    - id: rental-service
+      uri: http://127.0.0.1:8095
+      predicates:
+        - Path=/api/contracts/**
+    - id: payment-service
+      uri: http://127.0.0.1:8096
+      predicates:
+        - Path=/api/payments/**

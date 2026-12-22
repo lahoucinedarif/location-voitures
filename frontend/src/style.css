@@ -1,0 +1,139 @@
+@import "tailwindcss";
+:root{font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#163232;background:#fafaf7;--green:#086e5e;--border:#d8e1db;--muted:#536963}
+*{box-sizing:border-box}
+body{margin:0}
+.wrap{width:min(1190px,92%);margin-inline:auto}
+header{background:white;border-bottom:1px solid var(--border);margin-bottom:26px}
+.top,.row,.actions,nav,footer,.brand{display:flex;align-items:center;gap:14px}
+.top,.row,footer{justify-content:space-between;flex-wrap:wrap}
+.top{min-height:80px}
+.actions{flex-wrap:wrap;gap:10px}
+button{display:inline-flex;justify-content:center;align-items:center;cursor:pointer;color:white;background:var(--green);padding:12px 20px;border-radius:11px;font-size:14px;font-weight:650;line-height:1.4;transition:background .16s,color .16s,box-shadow .16s}
+button:hover{background:#065447}
+button:disabled{opacity:.55;cursor:default}
+.brand,.link,nav button{padding:8px 0;background:none;color:var(--green)}
+.brand{color:#123635;gap:0;font-size:24px;letter-spacing:-1px;font-weight:800}
+.brand span{color:var(--green)}
+.brand svg{margin-right:9px}
+.brand:hover,.link:hover,nav button:hover{background:none;color:#08483e}
+.link:hover{text-decoration:underline}
+.outline{background:white;color:var(--green);border:1px solid var(--border)}
+.outline:hover{background:#eef6f1}
+nav{gap:24px}
+nav button{color:var(--muted);border-radius:0;border-bottom:2px solid transparent;white-space:nowrap}
+nav .selected{border-color:var(--green);color:var(--green)}
+.subnav{overflow:auto;padding-bottom:6px}
+.hero{isolation:isolate;position:relative;background:#f8ead7;overflow:hidden;border-radius:25px;min-height:400px}
+.hero>.car,.hero:before{position:absolute;right:0;top:0;height:100%;width:54%;z-index:-2}
+.hero>.car{object-fit:cover}
+.hero:before{content:"";background:linear-gradient(90deg,#f8ead7,transparent 19%);z-index:-1}
+.pitch{position:relative;width:53%;padding:54px 0 96px 5%}
+.eyebrow{font-size:12px;text-transform:uppercase;font-weight:750;letter-spacing:2px;color:var(--green);margin:0 0 12px}
+h1,h2,h3{font-weight:720;letter-spacing:-.04em;line-height:1.1}
+h1{font-size:clamp(32px,4vw,48px)}
+.pitch h1{font-size:clamp(42px,5vw,72px);line-height:1.02;letter-spacing:-.055em}
+em{font-family:Georgia,serif;font-weight:500;color:#096656}
+p{color:var(--muted);margin:10px 0 18px}
+.pitch>p:last-child{max-width:355px;margin:20px 0 0;font-size:17px}
+h2{font-size:clamp(25px,3vw,33px)}
+h3{font-size:23px}
+sup{font:600 14px "Segoe UI",sans-serif;color:var(--green);letter-spacing:0}
+.row{margin:34px 0 20px}
+.row>span,small{color:var(--muted);font-size:14px}
+small{display:block;margin-top:4px}
+.dates{display:grid;position:relative;grid-template-columns:1fr 136px 1fr 1.2fr auto;align-items:end;background:white;gap:14px;margin:-56px 4% 46px;padding:24px;border-radius:18px;box-shadow:0 12px 32px #23433912;border:1px solid #e9e8df}
+label,.length{display:grid;gap:6px;font-size:13px;font-weight:650;min-width:0}
+input,select{display:block;width:100%;max-width:100%;min-width:0;background:white;padding:11px 12px;color:#1d3c37;border:1px solid var(--border);border-radius:10px;font-size:15px;font-weight:400;height:48px}
+:focus-visible{outline:3px solid #59aa97;outline-offset:2px}
+.dates>button{height:48px}
+.booking-dates{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.booking-dates .length{grid-area:2/1/3/-1}
+.stepper{display:flex;height:48px;align-items:center;background:white;border:1px solid var(--border);border-radius:10px;padding:3px}
+.stepper button{background:#e7f4ee;color:var(--green);width:38px;height:40px;flex:none;font-size:22px;padding:0;border-radius:8px}
+.stepper button:hover{background:#cee8dd}
+.stepper input{appearance:textfield;padding:0;text-align:center;height:36px;border:0;font-weight:700}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{appearance:none}
+.grid,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+article,.metrics button,.tablebox,.empty{border:1px solid #e1e5de;background:white;border-radius:19px;overflow:hidden}
+.art{position:relative;aspect-ratio:1.7;background:#e8eee8;overflow:hidden}
+.art .badge{position:absolute;top:12px;left:14px;z-index:1;background:#fffffff0}
+.art .car{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.missing-photo{display:grid;place-items:center;height:100%;font-size:24px;color:var(--green)}
+article:hover .car{transform:scale(1.025)}
+footer a{text-decoration:underline;text-underline-offset:3px}
+.details{padding:21px}
+.details p{font-size:14px;margin-top:6px}
+.details .row{margin:0;border-top:1px solid var(--border);padding-top:16px;font-size:13px}
+.details strong{font-size:19px}
+.badge{padding:5px 11px;border-radius:30px;font-size:12px;font-weight:650;color:#2d4942;background:#ffffffcf;display:inline-block;white-space:nowrap}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:70px;padding:30px 0}
+main{min-height:65vh}
+dialog{width:min(465px,94%);max-height:90dvh;border:none;border-radius:20px;padding:28px;margin:auto;color:inherit;background:white;box-shadow:0 26px 90px #09272633}
+dialog:has(.two){width:min(700px,94%)}
+dialog::backdrop{background:#0c2229a8}
+dialog .row{margin:0 0 18px;flex-wrap:nowrap}
+dialog h2{font-size:26px}
+.x{font-size:26px;color:#24423e;width:36px;flex-shrink:0;background:#eff4ef;border-radius:50%;height:36px}
+.inputs{display:grid;gap:15px}
+.two{grid-template-columns:1fr 1fr}
+.submit,.switch{width:100%;margin-top:16px}
+.notice,.error,.empty{margin:16px 0;padding:16px 20px;border-radius:12px;background:#e1f1ea;color:#114c40;font-size:15px}
+.error{background:#fff0e9;color:#8a301c}
+.empty{color:var(--muted);background:white;text-align:center;padding:40px}
+.workspace{padding-top:1px}
+.metrics button{display:grid;justify-content:start;text-align:left;color:#163232;padding:24px;gap:8px}
+.metrics strong{font-size:29px}
+.metrics button:hover{background:#e6f3ec}
+.tablebox{overflow:auto;border-radius:14px}
+table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}
+th,td{padding:14px;vertical-align:middle;border-bottom:1px solid #e8eeeb;white-space:nowrap}
+th{background:#edf3ef;color:#36504a;font-weight:600}
+tr:last-child td{border:0}
+td .actions{flex-wrap:nowrap}
+td button{padding:8px 12px;font-size:13px}
+td .badge{background:#e4f5eb;color:#12634a}
+td .CANCELLED,td .INACTIVE,.danger{color:#963b21}
+td .CANCELLED,td .INACTIVE{background:#f8e9e4}
+td .ACTIVE,td .RENTED{background:#e4eef8;color:#294975}
+td .MAINTENANCE,td .PENDING,td .RETURNING{background:#f9eddd;color:#824315}
+.search{max-width:360px;margin-bottom:16px}
+@media(max-width:1120px){
+  .dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dates .length{grid-area:2/1/3/2}
+  .dates>button{grid-column:1/-1}
+}
+@media(max-width:1000px){
+  .grid,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero>.car{object-fit:contain}
+  .pitch{padding-top:65px}
+  .top{padding:12px 0}
+  .top nav{order:3;width:100%;justify-content:center}
+}
+@media(max-width:680px){
+  .grid,.metrics,.two{grid-template-columns:1fr}
+  .top{gap:6px;justify-content:center}
+  .brand{width:100%;font-size:22px}
+  header{margin-bottom:14px}
+  .top nav{gap:16px}
+  .hero{min-height:460px}
+  .pitch{padding:28px 21px 0;width:100%}
+  .pitch h1{font-size:clamp(38px,10vw,52px)}
+  .pitch>p:last-child{font-size:15px;margin-top:12px}
+  .eyebrow{font-size:10px;letter-spacing:1.2px}
+  .hero{padding-bottom:62%}
+  .hero>.car,.hero:before{top:auto;bottom:0;width:100%;height:auto;aspect-ratio:1.5}
+  .hero:before{background:linear-gradient(#f8ead7,transparent 22%)}
+  .dates{margin:-30px 3% 28px;gap:10px;padding:15px}
+  .dates .length{grid-column:1/-1}
+  .dates label:last-of-type{grid-column:1/-1}
+  .dates input[type=date],.booking-dates input[type=date]{font-size:13px;padding:7px}
+  .row{margin:22px 0 14px}
+  button{padding:11px 15px}
+  dialog{padding:20px}
+  .details{padding:16px}
+}
+@media print{
+  #root> :not(dialog),dialog button{display:none!important}
+  dialog[open]{position:static;display:block;box-shadow:none;width:100%;max-height:none;overflow:visible}
+  dialog::backdrop{background:white}
+}

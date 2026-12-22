@@ -1,0 +1,14 @@
+server.port: 8084
+spring:
+  application.name: reservation-service
+  datasource:
+    url: ${RESERVATION_DB_URL:jdbc:postgresql://localhost:5432/reservation_db}
+    username: ${RESERVATION_DB_USER:reservation_user}
+    password: ${RESERVATION_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: update
+  security.oauth2.resourceserver.jwt:
+    jwk-set-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+    issuer-uri: ${JWT_ISSUER:http://auth-service}
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}

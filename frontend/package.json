@@ -1,0 +1,21 @@
+{
+  "name": "ait-brayim-location",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --strictPort",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.2.4",
+    "tailwindcss": "4.2.4",
+    "vite": "8.4.5"
+  },
+  "overrides": {
+    "jiti": "2.6.1"
+  }
+}

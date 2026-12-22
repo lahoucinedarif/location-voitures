@@ -1,6 +1,40 @@
+# Compilation, dépendances et couverture
 target/
+node_modules/
+dist/
+coverage/
+.vite/
+*.class
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+/package-lock.json
+
+# Configuration privée, bases et journaux locaux
 .env
+.env.*
+!.env.example
 *.pem
+*.key
+*.p12
+*.jks
+.local-data/
+*.mv.db
+*.trace.db
+*.log
+*.pid
+*.bak
+
+# Environnement de développement
 .idea/
 *.iml
-node_modules/
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Livrables et collections de démonstration hors du dépôt source
+/docs/
+/latex/
+/postman/
