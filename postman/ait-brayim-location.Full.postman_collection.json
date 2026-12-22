@@ -1,0 +1,1730 @@
+{
+  "info": {
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "name": "ait-brayim-location · Full rental demo (45)",
+    "description": "Run the whole collection in order on the temporary -Postman server only. Set demoAdminPassword locally and keep cookies enabled. Creates test records and simulated payments."
+  },
+  "variable": [
+    {
+      "key": "locationBase",
+      "value": "http://127.0.0.1:18082/api"
+    },
+    {
+      "key": "demoAdminEmail",
+      "value": "admin@ait-brayim-location.local"
+    },
+    {
+      "key": "demoAdminPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Accounts and roles",
+      "item": [
+        {
+          "name": "01 · Login Admin [200]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demoAdminEmail}}\",\n  \"password\": \"{{demoAdminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id=pm.variables.replaceIn('{{$guid}}').slice(0,12);",
+                  "pm.variables.set('adRun',id);",
+                  "pm.variables.set('adPassword',pm.variables.replaceIn('{{$guid}}'));",
+                  "const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Casablanca'});",
+                  "const iso=n=>new Date(Date.parse(today)+n*86400000).toISOString().slice(0,10);",
+                  "pm.variables.set('adToday',iso(0));",
+                  "pm.variables.set('adEnd',iso(2));",
+                  "pm.variables.set('adDocumentExpiry',iso(365));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Login Admin\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.token).to.exist; pm.variables.set(\"adAdmin\",data.token);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Profile Admin [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/auth/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAdmin}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Profile Admin\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.role).to.eql(\"ADMIN\"); pm.expect(data).not.to.have.property(\"passwordHash\"); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · Create agent [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/users",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account\": {\n    \"name\": \"Demo Agent\",\n    \"email\": \"agent-{{adRun}}@example.org\",\n    \"password\": \"{{adPassword}}\"\n  },\n  \"role\": \"AGENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Create agent\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.role).to.eql(\"AGENT\"); pm.expect(data.id).to.exist; pm.variables.set(\"adAgentId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · Login Agent [200]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agent-{{adRun}}@example.org\",\n  \"password\": \"{{adPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Login Agent\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.token).to.exist; pm.variables.set(\"adAgent\",data.token);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 · Profile Agent [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/auth/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Profile Agent\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.role).to.eql(\"AGENT\"); pm.expect(data).not.to.have.property(\"passwordHash\"); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 · Agent cannot list users [403]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/users",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 · Register customer [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Client\",\n  \"email\": \"client-{{adRun}}@example.org\",\n  \"password\": \"{{adPassword}}\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Register customer\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.token).to.exist; pm.variables.set(\"adClient\",data.token);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 · Profile Client [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/auth/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Profile Client\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.role).to.eql(\"CLIENT\"); pm.expect(data).not.to.have.property(\"passwordHash\"); pm.expect(data.id).to.exist; pm.variables.set(\"adAccountId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 · Reject duplicate email [409]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Client\",\n  \"email\": \"client-{{adRun}}@example.org\",\n  \"password\": \"{{adPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function(){ pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 · Register second customer [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Other\",\n  \"email\": \"other-{{adRun}}@example.org\",\n  \"password\": \"{{adPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Register second customer\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.token).to.exist; pm.variables.set(\"adOther\",data.token);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 · Client cannot read payments [403]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/payments",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Browser session with cookie jar",
+      "item": [
+        {
+          "name": "12 · Exchange token for cookie [200]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/session",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              },
+              {
+                "key": "X-Ait-Brayim-Session",
+                "value": "1"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Exchange token for cookie\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.expiresAt).to.exist; pm.variables.set(\"adExpiry\",data.expiresAt); const cookie=pm.response.headers.get('Set-Cookie')||''; pm.expect(['ait_brayim_session=','HttpOnly','SameSite=Strict','Path=/api'].every(s=>cookie.includes(s))).to.eql(true);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 · Refresh retains expiry [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/session",
+            "header": [
+              {
+                "key": "X-Ait-Brayim-Session",
+                "value": "1"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Refresh retains expiry\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.expiresAt).to.eql(Number(pm.variables.get(\"adExpiry\")));",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 · Profile Cookie [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/auth/me",
+            "header": [
+              {
+                "key": "X-Ait-Brayim-Session",
+                "value": "1"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Profile Cookie\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.role).to.eql(\"CLIENT\"); pm.expect(data).not.to.have.property(\"passwordHash\"); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 · Cookie ignored without header [401]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/auth/me",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function(){ pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 · Log out [204]",
+          "request": {
+            "method": "DELETE",
+            "url": "{{locationBase}}/session",
+            "header": [
+              {
+                "key": "X-Ait-Brayim-Session",
+                "value": "1"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function(){ pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 · No session after logout [204]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/session",
+            "header": [
+              {
+                "key": "X-Ait-Brayim-Session",
+                "value": "1"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function(){ pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 · No profile after logout [401]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/auth/me",
+            "header": [
+              {
+                "key": "X-Ait-Brayim-Session",
+                "value": "1"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function(){ pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Customer file and fleet",
+      "item": [
+        {
+          "name": "19 · Submit pending file [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/clients/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Client\",\n  \"accountId\": {{adAccountId}},\n  \"cin\": \"C{{adRun}}\",\n  \"licence\": \"L{{adRun}}\",\n  \"birthDate\": \"1990-01-01\",\n  \"identityExpiry\": \"{{adDocumentExpiry}}\",\n  \"licenceExpiry\": \"{{adDocumentExpiry}}\",\n  \"address\": \"Agadir\",\n  \"phone\": \"0600000000\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Submit pending file\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.pending).to.eql(true); pm.expect(data.active).to.eql(false); pm.expect(data.id).to.exist; pm.variables.set(\"adFileId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 · Client cannot approve file [403]",
+          "request": {
+            "method": "PUT",
+            "url": "{{locationBase}}/clients/{{adFileId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Client\",\n  \"accountId\": {{adAccountId}},\n  \"cin\": \"C{{adRun}}\",\n  \"licence\": \"L{{adRun}}\",\n  \"birthDate\": \"1990-01-01\",\n  \"identityExpiry\": \"{{adDocumentExpiry}}\",\n  \"licenceExpiry\": \"{{adDocumentExpiry}}\",\n  \"address\": \"Agadir\",\n  \"phone\": \"0600000000\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 · Agent approves file [200]",
+          "request": {
+            "method": "PUT",
+            "url": "{{locationBase}}/clients/{{adFileId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Client\",\n  \"accountId\": {{adAccountId}},\n  \"cin\": \"C{{adRun}}\",\n  \"licence\": \"L{{adRun}}\",\n  \"birthDate\": \"1990-01-01\",\n  \"identityExpiry\": \"{{adDocumentExpiry}}\",\n  \"licenceExpiry\": \"{{adDocumentExpiry}}\",\n  \"address\": \"Agadir\",\n  \"phone\": \"0600000000\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Agent approves file\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.active).to.eql(true); pm.expect(data.pending).to.eql(false); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 · Create category [200]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/categories",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Test {{adRun}}\",\n  \"description\": \"Temporary test data\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Create category\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.id).to.exist; pm.variables.set(\"adCategoryId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 · Agent cannot add vehicles [403]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/vehicles",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Dacia\",\n  \"model\": \"Sandero\",\n  \"plate\": \"PM-{{adRun}}\",\n  \"categoryId\": {{adCategoryId}},\n  \"price\": 260,\n  \"transmission\": \"Manuelle\",\n  \"fuel\": \"Essence\",\n  \"seats\": 5,\n  \"km\": 12500,\n  \"utility\": false,\n  \"registration\": \"{{adToday}}\",\n  \"insurance\": \"{{adDocumentExpiry}}\",\n  \"inspection\": \"{{adDocumentExpiry}}\",\n  \"status\": \"AVAILABLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 · Admin adds test car [200]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/vehicles",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Dacia\",\n  \"model\": \"Sandero\",\n  \"plate\": \"PM-{{adRun}}\",\n  \"categoryId\": {{adCategoryId}},\n  \"price\": 260,\n  \"transmission\": \"Manuelle\",\n  \"fuel\": \"Essence\",\n  \"seats\": 5,\n  \"km\": 12500,\n  \"utility\": false,\n  \"registration\": \"{{adToday}}\",\n  \"insurance\": \"{{adDocumentExpiry}}\",\n  \"inspection\": \"{{adDocumentExpiry}}\",\n  \"status\": \"AVAILABLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Admin adds test car\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.id).to.exist; pm.variables.set(\"adCarId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Reservation and calendar",
+      "item": [
+        {
+          "name": "25 · Vehicle available [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/availability?startDate={{adToday}}&endDate={{adEnd}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Vehicle available\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data).to.include(Number(pm.variables.get(\"adCarId\")));",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26 · Zero days refused [422]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/reservations",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": {{adCarId}},\n  \"startDate\": \"{{adToday}}\",\n  \"endDate\": \"{{adToday}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", function(){ pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27 · Two days cost 520 MAD [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/reservations",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": {{adCarId}},\n  \"startDate\": \"{{adToday}}\",\n  \"endDate\": \"{{adEnd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Two days cost 520 MAD\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.total).to.eql(520); pm.expect(data.status).to.eql(\"CONFIRMED\"); pm.expect(data.id).to.exist; pm.variables.set(\"adBookingId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28 · Reserved vehicle is hidden [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/availability?startDate={{adToday}}&endDate={{adEnd}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Reserved vehicle is hidden\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data).not.to.include(Number(pm.variables.get(\"adCarId\")));",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29 · Reject overlap [409]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/reservations",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": {{adCarId}},\n  \"startDate\": \"{{adToday}}\",\n  \"endDate\": \"{{adEnd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function(){ pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "30 · Other client cannot cancel [404]",
+          "request": {
+            "method": "DELETE",
+            "url": "{{locationBase}}/reservations/{{adBookingId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adOther}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function(){ pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 · Cancel own booking [200]",
+          "request": {
+            "method": "DELETE",
+            "url": "{{locationBase}}/reservations/{{adBookingId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Cancel own booking\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.status).to.eql(\"CANCELLED\"); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "32 · Book again after cancellation [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/reservations",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": {{adCarId}},\n  \"startDate\": \"{{adToday}}\",\n  \"endDate\": \"{{adEnd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Book again after cancellation\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.id).to.exist; pm.variables.set(\"adBookingId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Contract and return",
+      "item": [
+        {
+          "name": "33 · Reject lower odometer [409]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/contracts",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{adBookingId}},\n  \"km\": 12499,\n  \"fuel\": 100,\n  \"deposit\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function(){ pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34 · Failed departure rolled back [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/reservations/{{adBookingId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adClient}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Failed departure rolled back\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.status).to.eql(\"CONFIRMED\"); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35 · Start contract [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/contracts",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{adBookingId}},\n  \"km\": 12500,\n  \"fuel\": 100,\n  \"deposit\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Start contract\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.status).to.eql(\"ACTIVE\"); pm.expect(data.id).to.exist; pm.variables.set(\"adContractId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36 · Return with 10 MAD damage [200]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/contracts/{{adContractId}}/return",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"km\": 12600,\n  \"fuel\": 100,\n  \"fuelFee\": 0,\n  \"damageFee\": 10,\n  \"conditionNote\": \"Demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Return with 10 MAD damage\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.status).to.eql(\"CLOSED\"); pm.expect(data.total).to.eql(530); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 · Payments and access revocation",
+      "item": [
+        {
+          "name": "37 · Collect 100 MAD [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/payments",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractId\": {{adContractId}},\n  \"amount\": 100,\n  \"method\": \"CASH\",\n  \"requestId\": \"{{adRun}}-first\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Collect 100 MAD\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.id).to.exist; pm.variables.set(\"adPaymentId\",data.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38 · Retry returns same receipt [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/payments",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractId\": {{adContractId}},\n  \"amount\": 100,\n  \"method\": \"CASH\",\n  \"requestId\": \"{{adRun}}-first\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test(\"Retry returns same receipt\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.id).to.eql(Number(pm.variables.get(\"adPaymentId\")));",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "39 · Balance is 430 MAD [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/payments/contract/{{adContractId}}/balance",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Balance is 430 MAD\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.remaining).to.eql(430); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "40 · Reject overpayment [422]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/payments",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractId\": {{adContractId}},\n  \"amount\": 431,\n  \"method\": \"CASH\",\n  \"requestId\": \"{{adRun}}-excess\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", function(){ pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "41 · Collect remaining 430 MAD [201]",
+          "request": {
+            "method": "POST",
+            "url": "{{locationBase}}/payments",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractId\": {{adContractId}},\n  \"amount\": 430,\n  \"method\": \"CASH\",\n  \"requestId\": \"{{adRun}}-last\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function(){ pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "42 · Balance is zero [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/payments/contract/{{adContractId}}/balance",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Balance is zero\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.remaining).to.eql(0); ",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "43 · Contract settled [200]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/contracts",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"Contract settled\", function(){",
+                  "    const data=pm.response.json();",
+                  "    pm.expect(data.find(c=>c.id===Number(pm.variables.get(\"adContractId\"))).status).to.eql(\"PAID\");",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "44 · Disable temporary agent [204]",
+          "request": {
+            "method": "DELETE",
+            "url": "{{locationBase}}/users/{{adAgentId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAdmin}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function(){ pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "45 · Old agent token revoked [401]",
+          "request": {
+            "method": "GET",
+            "url": "{{locationBase}}/contracts",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adAgent}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function(){ pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

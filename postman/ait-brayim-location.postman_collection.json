@@ -1,0 +1,604 @@
+{
+  "info": {
+    "name": "ait-brayim-location",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8082/api"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "agentEmail",
+      "value": ""
+    },
+    {
+      "key": "agentPassword",
+      "value": ""
+    },
+    {
+      "key": "startDate",
+      "value": ""
+    },
+    {
+      "key": "endDate",
+      "value": ""
+    },
+    {
+      "key": "vehicleId",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "contractId",
+      "value": ""
+    },
+    {
+      "key": "paymentKey",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalogue",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/vehicles/catalog",
+        "auth": { "type": "noauth" },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Catalogue public', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inscription",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Client Démo\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);",
+              "if (pm.response.code < 300) pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Connexion",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);",
+              "if (pm.response.code < 300) pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profil",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/auth/me",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Liste des comptes",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Création d’un agent",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"AGENT\",\n  \"account\": {\n    \"name\": \"Agent Démo\",\n    \"email\": \"{{agentEmail}}\",\n    \"password\": \"{{agentPassword}}\"\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comptes clients",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/users/customers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dossiers",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/clients",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mon dossier",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/clients/me",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parc",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/vehicles",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disponibilités",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/availability?startDate={{startDate}}&endDate={{endDate}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Réserver",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/reservations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"startDate\": \"{{startDate}}\",\n  \"endDate\": \"{{endDate}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Réservations",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/reservations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contrats",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/contracts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Départ",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/contracts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"km\": 12500,\n  \"fuel\": 100,\n  \"deposit\": 1000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retour",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/contracts/{{contractId}}/return",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"km\": 12600,\n  \"fuel\": 100,\n  \"conditionNote\": \"Bon état\",\n  \"damageFee\": 0,\n  \"fuelFee\": 0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Solde",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/payments/contract/{{contractId}}/balance",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Encaisser",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contractId\": \"{{contractId}}\",\n  \"method\": \"CASH\",\n  \"amount\": 100,\n  \"requestId\": \"{{paymentKey}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paiements",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Succès', () => pm.response.to.be.success);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
